@@ -4,7 +4,6 @@ public class Lease
 {
     private User leaser;
     private Equipment leasedEquipment;
-    private bool onTime;
     private DateOnly leaseDate;
     private DateOnly returnDate;
 
@@ -23,5 +22,16 @@ public class Lease
         this.leasedEquipment = leasedEquipment;
         this.leaseDate = DateOnly.Parse(DateTime.Today.ToString("yyyy-MM-dd"));
         this.returnDate = leaseDate.AddDays(howLong);
+    }
+    public User GetLeaser()
+    {
+        return leaser;
+    }
+    public Equipment GetLeasedEquipment() { return leasedEquipment; }
+    public int IsOnTime(String date)
+    {
+        DateOnly returnDateTwo = DateOnly.Parse(date);
+        
+        return returnDate.CompareTo(returnDateTwo);
     }
 }

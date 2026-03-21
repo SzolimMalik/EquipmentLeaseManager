@@ -52,4 +52,12 @@ public class Equipment
     {
         return properties[propName];
     }
+    public bool IsAvailable()
+    {
+        return available;
+    }
+    public void ToggleAvailability()
+    {
+        available = !available;
+    }
 }
