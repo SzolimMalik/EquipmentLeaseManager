@@ -11,7 +11,7 @@ public class User
     private string login;
     private string pass;
     private UserType type;
-    private string name;
+    private string name ;
     private string surname;
 
     public User(string login, string pass, UserType type, string name, string surname)
@@ -22,5 +22,21 @@ public class User
         this.type = type;
         this.name = name;
         this.surname = surname;
+    }
+    public String getLogin()
+    {
+        return login;
+    }
+    public String getPass()
+    {
+        return pass;
+    }
+    public UserType getType()
+    {
+        return type;
+    }
+    public String getName()
+    {
+        return name;
     }
 }
