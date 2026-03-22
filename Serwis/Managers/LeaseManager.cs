@@ -22,6 +22,23 @@ public class LeaseManager
         equipment.ToggleAvailability();
         Console.WriteLine("Lease added successfully");
     }
+    public void AddLease(User user, Equipment equipment, int howLong, String date)
+    {
+        List<Lease> currentLeases = leases.FindAll(lease => lease.GetLeaser() == user);      
+        int maxLeases = user.GetUserType() == UserType.Student ? 2 : 5;
+        if(currentLeases.Count >= maxLeases)
+        {
+            Console.WriteLine("User has reached the maximum number of leases");
+            return;
+        }
+        if(!equipment.IsAvailable()){
+            Console.WriteLine("Equipment is not available");
+            return;
+        }
+        leases.Add(new Lease(user, equipment, howLong, date));
+        equipment.ToggleAvailability();
+        Console.WriteLine("Lease added successfully");
+    }
 
     public void ReturnEquipment(User user, Equipment equipment)
     {

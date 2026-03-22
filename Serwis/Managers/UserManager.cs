@@ -4,8 +4,10 @@ class UserManager
     List<User> users = new List<User>();
     public void AddUser(List<String> data)
     {
+        //Console.WriteLine(data[0]);
         if (data.Count != 5)
         {
+            
             Console.WriteLine("Invalid amount of parameters.\nAborted.");
             return;
         }
