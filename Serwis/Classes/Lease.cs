@@ -7,6 +7,8 @@ public class Lease
     private DateOnly leaseDate;
     private DateOnly returnDate;
 
+    private bool? isOnTime = null;
+
     public Lease(User leaser, Equipment leasedEquipment, int howLong, String date)
     {
         this.leaser = leaser;
@@ -33,5 +35,13 @@ public class Lease
         DateOnly returnDateTwo = DateOnly.Parse(date);
         
         return returnDate.CompareTo(returnDateTwo);
+    }
+    public void SetIsOnTime(bool value)
+    {
+        isOnTime = value;
+    }
+    public bool? GetIsOnTime()
+    {
+        return isOnTime;
     }
 }

@@ -52,6 +52,14 @@ public class Equipment
     {
         return properties[propName];
     }
+    public List<string> GetPropertyList()
+    {
+        return propertyList;
+    }
+    public int GetID()
+    {
+        return localId;
+    }
     public bool IsAvailable()
     {
         return available;
