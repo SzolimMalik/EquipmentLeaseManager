@@ -44,4 +44,12 @@ public class Lease
     {
         return isOnTime;
     }
+    public DateOnly GetLeaseDate()
+    {
+        return leaseDate;
+    }
+    public DateOnly GetReturnDate()
+    {
+        return returnDate;
+    }
 }

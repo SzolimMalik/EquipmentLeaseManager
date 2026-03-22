@@ -8,7 +8,7 @@ public class LeaseManager
     public void AddLease(User user, Equipment equipment, int howLong)
     {
         List<Lease> currentLeases = leases.FindAll(lease => lease.GetLeaser() == user);      
-        int maxLeases = user.GetType() == UserType.Normal ? 2 : 5;
+        int maxLeases = user.GetUserType() == UserType.Student ? 2 : 5;
         if(currentLeases.Count >= maxLeases)
         {
             Console.WriteLine("User has reached the maximum number of leases");

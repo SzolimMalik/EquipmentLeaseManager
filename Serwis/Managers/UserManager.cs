@@ -18,14 +18,14 @@ class UserManager
         UserType type;
         switch (data[2].ToLower())
         {
-            case "normal":
-                type = UserType.Normal;
+            case "Student":
+                type = UserType.Student;
                 break;
-            case "admin":
-                type = UserType.Admin;
+            case "Employee":
+                type = UserType.Employee;
                 break;
             default:
-                type = UserType.Normal;
+                type = UserType.Student;
                 break;
         }
         User user = new User(data[0], data[1], type, data[3], data[4]);
@@ -34,7 +34,7 @@ class UserManager
     }
     public void RemoveUser(User user)
     {
-        Object obj = GetUser(user.getLogin());
+        Object obj = GetUser(user.GetLogin());
         if (obj != null)
         {
             Console.WriteLine("User with this login already exists.\nAborted.");
@@ -44,6 +44,6 @@ class UserManager
     }
     public User GetUser(String login)
     {
-        return users.Find(u => u.getLogin() == login);
+        return users.Find(u => u.GetLogin() == login);
     }
 }

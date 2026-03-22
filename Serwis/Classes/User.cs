@@ -2,7 +2,7 @@
 
 public enum UserType
 {
-    Normal, Admin
+    Student, Employee
 }
 public class User
 {
@@ -23,19 +23,19 @@ public class User
         this.name = name;
         this.surname = surname;
     }
-    public String getLogin()
+    public String GetLogin()
     {
         return login;
     }
-    public String getPass()
+    public String GetPass()
     {
         return pass;
     }
-    public UserType getType()
+    public UserType GetUserType()
     {
         return type;
     }
-    public String getName()
+    public String GetName()
     {
         return name;
     }

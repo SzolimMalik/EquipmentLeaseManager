@@ -51,7 +51,7 @@ public class EquipmentManager
             Console.WriteLine("-----------------------------");
         }
     }
-    public void markAsUnavailable(Equipment equipment)
+    public void MarkAsUnavailable(Equipment equipment)
     {
         equipment.ToggleAvailability();
     }
