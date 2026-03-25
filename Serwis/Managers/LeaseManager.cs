@@ -1,16 +1,18 @@
 namespace Serwis;
 public class LeaseManager
 {
-    private List<Lease> leases;
+    private List<Lease> leases = new List<Lease>();
     double FineDaily = 0.75;
     double FinePerPeriod = 25;
     int PeriodLength = 7; // in days
     public void AddLease(User user, Equipment equipment, int howLong)
     {
-        List<Lease> currentLeases = leases.FindAll(lease => lease.GetLeaser() == user);      
+        List<Lease> currentLeases = DisplayeLeases(2, user);  
         int maxLeases = user.GetUserType() == UserType.Student ? 2 : 5;
+        Console.WriteLine(currentLeases.Count + " " + maxLeases);
         if(currentLeases.Count >= maxLeases)
         {
+            currentLeases.ForEach(lease => Console.WriteLine($"Lease: {lease.GetIsOnTime()} "));
             Console.WriteLine("User has reached the maximum number of leases");
             return;
         }
@@ -20,14 +22,15 @@ public class LeaseManager
         }
         leases.Add(new Lease(user, equipment, howLong));
         equipment.ToggleAvailability();
-        Console.WriteLine("Lease added successfully");
+        //Console.WriteLine("Lease added successfully");
     }
     public void AddLease(User user, Equipment equipment, int howLong, String date)
     {
-        List<Lease> currentLeases = leases.FindAll(lease => lease.GetLeaser() == user);      
+        List<Lease> currentLeases = DisplayeLeases(2, user);
         int maxLeases = user.GetUserType() == UserType.Student ? 2 : 5;
         if(currentLeases.Count >= maxLeases)
         {
+            Console.WriteLine(currentLeases.Count + " " + maxLeases);
             Console.WriteLine("User has reached the maximum number of leases");
             return;
         }
@@ -37,7 +40,7 @@ public class LeaseManager
         }
         leases.Add(new Lease(user, equipment, howLong, date));
         equipment.ToggleAvailability();
-        Console.WriteLine("Lease added successfully");
+        //Console.WriteLine("Lease added successfully");
     }
 
     public void ReturnEquipment(User user, Equipment equipment)
@@ -48,9 +51,10 @@ public class LeaseManager
             Console.WriteLine("No such lease found");
             return;
         }
-        leases.Remove(lease);
-        equipment.ToggleAvailability();
+        if(!equipment.IsAvailable()){equipment.ToggleAvailability();}
+        
         int days = lease.IsOnTime(DateTime.Today.ToString("yyyy-MM-dd"));
+        Console.WriteLine($"Equipment returned. Days since return date: {days}");
         if(days > 0)
         {
             Console.WriteLine($"Equipment returned after the return date.\nDays overdue: {days}");
@@ -68,19 +72,19 @@ public class LeaseManager
 
     public Lease FindLease(Equipment equipment)
     {
-        return leases.Find(lease => lease.GetLeasedEquipment() == equipment);
+        return leases.Find(lease => {return lease.GetLeasedEquipment() == equipment && lease.GetIsOnTime() == null;});
     }
     public List<Lease> DisplayLeases(int mode)
     {
         List<Lease> filteredLeases = new List<Lease>(leases);
         switch (mode)        {
-            case 1:
+            case 0:
                 filteredLeases = leases.FindAll(lease => lease.GetIsOnTime() == true);
                 break;
-            case 2:
+            case 1:
                 filteredLeases = leases.FindAll(lease => lease.GetIsOnTime() == false);
                 break;
-            case 3:
+            case 2:
                 filteredLeases = leases.FindAll(lease => lease.GetIsOnTime() == null);
                 break;
             default:
@@ -89,27 +93,13 @@ public class LeaseManager
         }
         return filteredLeases;
     }
-    public void DisplayeLeases(int mode, User? user)
+    public List<Lease> DisplayeLeases(int mode, User? user)
     {
         List<Lease> filteredLeases = DisplayLeases(mode);
-        if (filteredLeases.Count == 0)
-        {
-            Console.WriteLine("No leases found");
-            return;
-        }
         if (user != null)
         {
             filteredLeases = filteredLeases.FindAll(lease => lease.GetLeaser() == user);
-            if (filteredLeases.Count == 0)
-            {
-                Console.WriteLine("No leases found for this user");
-                return;
-            }
         }
-        foreach(Lease lease in filteredLeases)
-        {
-            Console.WriteLine($"Leaser: {lease.GetLeaser().GetLogin()}\nEquipment ID: {lease.GetLeasedEquipment().GetID()}\nLease date: {lease.GetLeaseDate()}\nReturn date: {lease.GetReturnDate()}\nOn time: {lease.GetIsOnTime()}");
-            Console.WriteLine("-----------------------------");
-        }
+        return filteredLeases;
     }
 }

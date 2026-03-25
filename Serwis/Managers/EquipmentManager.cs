@@ -5,8 +5,8 @@ public class EquipmentManager
     private List<Equipment> equipmentList = new List<Equipment>();
     public void AddEquipment(EquipmentType type, List<string> userPropertyList)
     {
-        Equipment newEquipment = new Equipment(type, userPropertyList);
-        equipmentList.Add(newEquipment);
+        //Console.WriteLine("Adding new equipment...");
+        equipmentList.Add(new Equipment(type, userPropertyList));
     }
     public List<Equipment> GetAllEquipment()
     {
@@ -20,39 +20,26 @@ public class EquipmentManager
     {
         return equipmentList.Find(equipment => equipment.GetID() == idNumber);
     }
-    public void DisplayEquipment(int mode)
+    public List<Equipment> DisplayEquipment()
     {
-        List<Equipment> filteredEquipmentList = new List<Equipment>(equipmentList);
-        switch (mode)
-        {
-            case 1:
-                filteredEquipmentList = equipmentList.FindAll(equipment => equipment.IsAvailable() == true);
-                break;
-            case 2:
-                filteredEquipmentList = equipmentList.FindAll(equipment => equipment.IsAvailable() == false);
-                break;
-            default:
-                //Console.WriteLine("");
-                break;
-        }
-        if (filteredEquipmentList.Count == 0)
-        {
-            Console.WriteLine("No equipment found");
-            return;
-        }
-        foreach(Equipment equipment in filteredEquipmentList)
-        { 
-            Console.WriteLine($"Equipment ID: {equipment.GetID()}\nProperties:");
-            foreach(string prop in equipment.GetPropertyList())
-            {
-                Console.WriteLine($"{prop}: {equipment.GetProperty(prop)}");
-            }
-            Console.WriteLine($"Available: {equipment.IsAvailable()}");
-            Console.WriteLine("-----------------------------");
-        }
+        return equipmentList;
     }
-    public void MarkAsUnavailable(Equipment equipment)
+    public int MarkAsUnavailable(Equipment equipment)
     {
-        equipment.ToggleAvailability();
+        if(equipment.IsAvailable())
+        {
+            equipment.ToggleAvailability();
+            return 0;
+        }
+        return 1;
+    }
+    public int MarkAsAvailable(Equipment equipment)
+    {
+        if(!equipment.IsAvailable())
+        {
+            equipment.ToggleAvailability();
+            return 0;
+        }
+        return 1;
     }
 }

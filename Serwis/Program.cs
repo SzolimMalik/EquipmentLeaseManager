@@ -6,7 +6,7 @@ bool isRunning = true;
 UserManager userManager = new UserManager();
 EquipmentManager equipmentManager = new EquipmentManager();
 LeaseManager leaseManager = new LeaseManager();
-Console.WriteLine("Welcome the mini version of LeaseMan!\nType 'help' for quick help.\n\n");
+Console.WriteLine("Welcome the mini version of LeaseMan!\nType 'help' for quick help.\n");
 //quickHelp();
 String uinput;
 User? selectedUser = null;
@@ -15,12 +15,19 @@ while (isRunning)
 {
     Console.Write("> ");
     uinput = Console.ReadLine();
-    Console.WriteLine();
+    //Console.WriteLine();
     String[] input = uinput.Split(' ');
     switch (input[0].ToLower())
     {
         case "help":
-            quickHelp();
+            if (input.Length > 1)
+            {
+                quickHelp(input[1]);
+            }
+            else
+            {
+                quickHelp();
+            }
             break;
         case "add":
             if (input.Length < 2)            {
@@ -35,8 +42,8 @@ while (isRunning)
             }
             select(input.Skip(1).ToArray());
             break;
-        case "displayeq":
-            if (input.Length < 3)            {
+        case "display":
+            if (input.Length < 2)            {
                 Console.WriteLine("Invalid command format.\nAborted.");}
             else            {
                 display(input.Skip(1).ToArray());
@@ -60,6 +67,38 @@ while (isRunning)
             Console.WriteLine($"Selected user: {(selectedUser != null ? selectedUser.GetLogin() : "None")}");
             Console.WriteLine($"Selected equipment: {(selectedEquipment != null ? selectedEquipment.GetID().ToString() : "None")}");
             break;
+        case "forceq":
+            switch (input[1].ToLower())
+            {
+                case "unavail":
+                    int code = equipmentManager.MarkAsUnavailable(selectedEquipment);
+                    switch (code)
+                    {
+                        case 0:
+                            Console.WriteLine("Equipment marked as unavailable.");
+                            break;
+                        case 1:
+                            Console.WriteLine("Equipment is already unavailable.");
+                            break;
+                    }
+                    break;
+                case "avail":
+                    int code2 = equipmentManager.MarkAsAvailable(selectedEquipment);
+                    switch (code2)
+                    {
+                        case 0:
+                            Console.WriteLine("Equipment marked as available.");
+                            break;
+                        case 1:
+                            Console.WriteLine("Equipment is already available.");
+                            break;
+                    }
+                    break;
+            }
+            break;
+        case "report":
+            doMiniReport();
+            break;
         default:
             Console.WriteLine("Invalid command.\nType 'help' for quick help.");
             break;
@@ -67,33 +106,34 @@ while (isRunning)
 }
 void add(String[] input)
 {
-    if(input[0].ToLower() == "user")
-    {    
-        userManager.AddUser(input.Skip(1).ToList());
-    }
-    else if(input[0].ToLower() == "equipment")
+    switch (input[0].ToLower())
     {
-        EquipmentType type;
-        switch (input[1].ToLower())
-        {
-            case "laptop":
-                type = EquipmentType.Laptop;
-                break;
-            case "projector":
-                type = EquipmentType.Projector;
-                break;
-            case "camera":
-                type = EquipmentType.Camera;
-                break;
-            default:
-                Console.WriteLine("Invalid equipment type.\nAborted.");
-                return;
-        }
-        equipmentManager.AddEquipment(type, input.Skip(2).ToList());
-    }
-    else
-    {
-        Console.WriteLine(input[1]);
+        case "user":
+            userManager.AddUser(input.Skip(1).ToList());
+            break;
+        case "equipment":
+            EquipmentType type;
+            switch (input[1].ToLower())
+            {
+                case "laptop":
+                    type = EquipmentType.Laptop;
+                    break;
+                case "projector":
+                    type = EquipmentType.Projector;
+                    break;
+                case "camera":
+                    type = EquipmentType.Camera;
+                    break;
+                default:
+                    Console.WriteLine("Invalid equipment type.\nAborted.");
+                    return;
+            }
+            equipmentManager.AddEquipment(type, input.Skip(2).ToList());
+            break;
+        
+        default:
+            Console.WriteLine("Invalid command format.\nAborted.");
+            break;
     }
 }
 void select(String[] input)
@@ -131,6 +171,12 @@ void select(String[] input)
         selectedEquipment = equipment;
         Console.WriteLine($"Selected equipment: {equipment.GetID()}");
     }
+    else if(input[0].ToLower() == "clear")
+    {
+        selectedUser = null;
+        selectedEquipment = null;
+        Console.WriteLine("Selection cleared.");
+    }
     else
     {
         Console.WriteLine("Invalid command format.\nAborted.");
@@ -138,29 +184,93 @@ void select(String[] input)
 }
 void display(String[] input)
 {
-    if (input[0].ToLower() == "eq")
+    switch (input[0].ToLower())
     {
-        int mode;
-        switch (input[1].ToLower())
-        {
-            case "all":
-                mode = 0;
-                break;
-            case "leas":
-                mode = 1;
-                break;
-            case "noleas":
-                mode = 2;
-                break;
-            default:
-                Console.WriteLine("Invalid display mode.\nAborted.");
+        case "lease":
+            if(input.Length < 2)            {
+                Console.WriteLine("Invalid command format.\nAborted.");
                 return;
-        }
-        equipmentManager.DisplayEquipment(mode);
-    }
-    else
-    {
-        Console.WriteLine("Invalid command format.\nAborted.");
+            }
+            int mode;
+            switch (input[1].ToLower())
+            {
+                case "ontime":
+                    mode = 0;
+                    break;
+                case "overdue":
+                    mode = 1;
+                    break;
+                case "noret":
+                    mode = 2;
+                    break;
+                default:
+                    Console.WriteLine("Invalid command argument.\nAborted.");
+                    return;
+            }
+            List<Lease> filteredLeases = leaseManager.DisplayeLeases(mode, null);
+            if (filteredLeases.Count == 0)
+            {
+                Console.WriteLine("No leases found");
+                break;
+            }
+            foreach(Lease lease in filteredLeases)
+            {
+                Console.WriteLine($"Leaser: {lease.GetLeaser().GetLogin()}\nEquipment ID: {lease.GetLeasedEquipment().GetID()}\nLease date: {lease.GetLeaseDate()}\nReturn date: {lease.GetReturnDate()}\nOn time: {lease.GetIsOnTime()}");
+                Console.WriteLine("-----------------------------");
+            }
+            break;
+        case "ulease":
+            if(selectedUser == null)            {
+                Console.WriteLine("No user selected.\nAborted.");
+                break;
+            }
+            List<Lease> filteredLeases2 = leaseManager.DisplayeLeases(0, selectedUser);
+            if (filteredLeases2.Count == 0)
+            {
+                Console.WriteLine("No leases found");
+                break;
+            }
+            foreach(Lease lease in filteredLeases2)
+            {
+                Console.WriteLine($"Leaser: {lease.GetLeaser().GetLogin()}\nEquipment ID: {lease.GetLeasedEquipment().GetID()}\nLease date: {lease.GetLeaseDate()}\nReturn date: {lease.GetReturnDate()}\nOn time: {lease.GetIsOnTime()}");
+                Console.WriteLine("-----------------------------");
+            }
+            break;
+        case "eq":
+            int count = 0;
+            foreach(Equipment equipment in equipmentManager.DisplayEquipment())
+            {
+                if(input.Length == 2 && ((input[1].ToLower()== "avail" && !equipment.IsAvailable()) || (input[1].ToLower()== "unavail" && equipment.IsAvailable()) ))
+                {
+                    continue;
+                }
+                count++;
+                Console.WriteLine($"Equipment ID: {equipment.GetID()}\nProperties:");
+                foreach(string prop in equipment.GetPropertyList())
+                {
+                    Console.WriteLine($"{prop}: {equipment.GetProperty(prop)}");
+
+                }
+                Console.WriteLine($"Available: {equipment.IsAvailable()}");
+                Console.WriteLine("-----------------------------");
+            }
+            if(count == 0)
+            {
+                Console.WriteLine("No equipment found.");
+            }
+            //equipmentManager.DisplayEquipment();
+            break;
+        case "user":
+            foreach(User user in userManager.GetAllUsers())
+            {
+                Console.WriteLine($"Login: {user.GetLogin()}\nName: {user.GetName()} {user.GetSurname()}\nUser type: {user.GetUserType()}");
+                Console.WriteLine("-----------------------------");
+            }
+            break;
+        
+        default:
+            Console.WriteLine("Invalid display mode.\nAborted.");
+            return;
     }
 }
 void lease(String[] input)
@@ -173,20 +283,20 @@ void lease(String[] input)
     int howLong;
     try
     {
-        howLong = Int32.Parse(input[1]);
+        howLong = Int32.Parse(input[0]);
     }
     catch (FormatException)
     {
         Console.WriteLine("Invalid lease length.\nAborted.");
         return;
     }
-    if (input.Length == 2)
+    if (input.Length == 1)
     {
         leaseManager.AddLease(selectedUser, selectedEquipment, howLong);
     }
-    else if (input.Length == 3)
+    else if (input.Length == 2)
     {
-        String date = input[2];
+        String date = input[1];
         leaseManager.AddLease(selectedUser, selectedEquipment, howLong, date);
     }
     else
@@ -204,15 +314,43 @@ void returnEq()
     }
     leaseManager.ReturnEquipment(selectedUser, selectedEquipment);
 }
-void quickHelp()
+void quickHelp(String? topic = null)
 {
+    if(topic != null)
+    {
+        switch (topic.ToLower())
+        {
+            case "equipment":
+                Console.WriteLine("Equipment types and their properties:\n\tLaptop: make, model, year, CPU, GPU\n\tProjector: make, model, year, Brightness, Lamp lifetime\n\tCamera: make, model, year, Lens model, Max resolution");
+                return;
+            default:
+                Console.WriteLine("No such topic.\nAborted.");
+                return;
+        }
+    }
+    
     Console.WriteLine("Available commands:");
     Console.WriteLine("help - displays this message");
     Console.WriteLine("add <user/equipment> <parameters> - adds a user or equipment to the system.");
-    Console.WriteLine("USER parameters:\nlogin password user_type(Student/Employee) name surname");
-    Console.WriteLine("EQUIPMENT parameters:\nequipment_type properties\nEach property has its own set of parameters.\n type 'help equipment <equipment_type>' for more details.");
-    Console.WriteLine("select <user/equipment> <user_login/equipment_id> - selects a user or equipment.");
-    Console.WriteLine("displayEQ <all/leas/noleas> - displays equipment based on lease status.");
+    Console.WriteLine("USER parameters:\n\tlogin password user_type(Student/Employee) name surname");
+    Console.WriteLine("EQUIPMENT parameters:\n\tequipment_type properties\n\tEach property has its own set of parameters.\n\tType 'help equipment' for more details.");
+    Console.WriteLine("select <user/equipment/clear> <user_login/equipment_id> - selects a user, equipment or clears selection.");
+    Console.WriteLine("forceq <avail/unavail> - changes the availability status of the selected equipment.");
+    Console.WriteLine("displayselect - displays the currently selected user or equipment.");
+    Console.WriteLine("display <lease/ulease/eq/user> <params> - displays equipment depending on lease status.");
+    Console.WriteLine("LEASE params:\n\tnoret - displays active leases\n\tontime - displays leases returned on time\n\toverdue - displays leases returned past the return date.\nUlease narrows the results to the currently selected user.");
+    Console.WriteLine("EQ params:\n\t[avail/unavail] - displays all equipment of the selected availability.");
+    Console.WriteLine("USER and ULEASE params:\n\tNone. USER displays all users, ULEASE displays all leases of the selected user.");
     Console.WriteLine("lease lease_length [lease_date] - takes the selected user and eqipment and leases it.");
     Console.WriteLine("return - takes the selected user and eqipment and returns the item.");
+    Console.WriteLine("report - display a quick report.");
+    Console.WriteLine("exit - exits the program.");
 }
+void doMiniReport()
+    {
+        Console.WriteLine($"Total users: {userManager.GetAllUsers().Count}");
+        Console.WriteLine($"Total equipment: {equipmentManager.DisplayEquipment().Count}");
+        Console.WriteLine($"Active leases: {leaseManager.DisplayeLeases(2, null).Count}");
+        Console.WriteLine($"Leases returned on time: {leaseManager.DisplayeLeases(0, null).Count}");
+        Console.WriteLine($"Leases returned overdue: {leaseManager.DisplayeLeases(1, null).Count}");
+    }

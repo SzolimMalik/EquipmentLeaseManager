@@ -39,4 +39,12 @@ public class User
     {
         return name;
     }
+    public String GetSurname()
+    {
+        return surname;
+    }
+    public String GetID()
+    {
+        return localID.ToString();
+    }
 }

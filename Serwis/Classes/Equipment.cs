@@ -45,7 +45,7 @@ public class Equipment
 
         for (int i = 0; i < propertyList.Count; i++)
         {
-            properties.Add(propertyList[i], propertyList[i]);
+            properties.Add(propertyList[i], userPropertyList[i]);
         }
     }
     public string GetProperty(string propName)

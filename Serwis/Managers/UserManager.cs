@@ -20,10 +20,10 @@ class UserManager
         UserType type;
         switch (data[2].ToLower())
         {
-            case "Student":
+            case "student":
                 type = UserType.Student;
                 break;
-            case "Employee":
+            case "employee":
                 type = UserType.Employee;
                 break;
             default:
@@ -47,5 +47,9 @@ class UserManager
     public User GetUser(String login)
     {
         return users.Find(u => u.GetLogin() == login);
+    }
+    public List<User> GetAllUsers()
+    {
+        return users;
     }
 }

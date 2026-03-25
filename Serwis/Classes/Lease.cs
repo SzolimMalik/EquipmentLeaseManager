@@ -32,9 +32,9 @@ public class Lease
     public Equipment GetLeasedEquipment() { return leasedEquipment; }
     public int IsOnTime(String date)
     {
-        DateOnly returnDateTwo = DateOnly.Parse(date);
+        DateOnly returnDateTwo = DateOnly.ParseExact(date, "yyyy-MM-dd");
         
-        return returnDate.CompareTo(returnDateTwo);
+        return  returnDateTwo.DayNumber - returnDate.DayNumber;
     }
     public void SetIsOnTime(bool value)
     {
